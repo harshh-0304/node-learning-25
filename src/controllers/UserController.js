@@ -25,7 +25,7 @@ const loginUser = async (req, res) => {
     //const isMatch = bcrypt.compareSync(req.body.password,foundUserFromEmail.password)
     const isMatch = bcrypt.compareSync(password, foundUserFromEmail.password);
     //true | false
-    if (isMatch == true) {
+    if (isMatch) {
       res.status(200).json({
         message: "login success",
         data: foundUserFromEmail,
