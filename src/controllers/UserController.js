@@ -3,41 +3,48 @@ const userModel = require("../models/UserModel");
 const bcrypt = require("bcrypt");
 
 const loginUser = async (req, res) => {
-  //req.body email and password: password
+  try {
+    //req.body email and password: password
 
-  //password -->plain -->db -->encrypted
-  //bcrypt  --> plain,enc --> match : true
-  const email = req.body.email;
-  const password = req.body.password;
-  //select * from users where email =? and password = ?
-  //userModel.find({email:email,password:password})
-  //email --> object -->abc --{passwird:hashedPasseord}
-  //normal passwoed compare -->
+    //password -->plain -->db -->encrypted
+    //bcrypt  --> plain,enc --> match : true
+    const email = req.body.email;
+    const password = req.body.password;
+    //select * from users where email =? and password = ?
+    //userModel.find({email:email,password:password})
+    //email --> object -->abc --{passwird:hashedPasseord}
+    //normal passwoed compare -->
 
-  //const foundUserFromEmail = userModel.findOne({email:req.body.email})
-  const foundUserFromEmail = await userModel.findOne({ email: email }).populate("roleId"); // ✅ Populate roleId
-  ;
-  console.log(foundUserFromEmail);
-  //check if email is exist or not//
-  if (foundUserFromEmail != null) {
-    //password
-    //normal -plain req.bodyy --- databse -->match  --> true | false
-    //const isMatch = bcrypt.compareSync(req.body.password,foundUserFromEmail.password)
-    const isMatch = bcrypt.compareSync(password, foundUserFromEmail.password);
-    //true | false
-    if (isMatch == true) {
-      res.status(200).json({
-        message: "login success",
-        data: foundUserFromEmail,
-      });
+    //const foundUserFromEmail = userModel.findOne({email:req.body.email})
+    const foundUserFromEmail = await userModel.findOne({ email: email }).populate("roleId"); // ✅ Populate roleId
+    console.log(foundUserFromEmail);
+    //check if email is exist or not//
+    if (foundUserFromEmail != null) {
+      //password
+      //normal -plain req.bodyy --- databse -->match  --> true | false
+      //const isMatch = bcrypt.compareSync(req.body.password,foundUserFromEmail.password)
+      const isMatch = bcrypt.compareSync(password, foundUserFromEmail.password);
+      //true | false
+      if (isMatch == true) {
+        res.status(200).json({
+          message: "login success",
+          data: foundUserFromEmail,
+        });
+      } else {
+        res.status(404).json({
+          message: "invalid cred..",
+        });
+      }
     } else {
       res.status(404).json({
-        message: "invalid cred..",
+        message: "Email not found..",
       });
     }
-  } else {
-    res.status(404).json({
-      message: "Email not found..",
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({
+      message: "error",
+      data: err.message,
     });
   }
 };
