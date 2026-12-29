@@ -28,6 +28,9 @@ const userSchema = new Schema({
         unique:true
     }
 
+},{
+    //never send the password hash in API responses
+    toJSON:{ transform:(doc,ret)=>{ delete ret.password } }
 })
 
 module.exports = mongoose.model("users",userSchema)
